@@ -1,0 +1,15 @@
+# Netlify Configuration File
+# This file configures the build settings and redirects for hosting your React/Vite app on Netlify.
+
+[build]
+  # The command Netlify runs to build your site
+  command = "npm run build"
+  # The directory containing the built static files to deploy
+  publish = "dist"
+
+# Redirects rule for Single Page Applications (SPAs)
+# This redirects all routes back to index.html so React Router / client-side routing works on refresh
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
