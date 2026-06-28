@@ -1,0 +1,6 @@
+{
+  "name": "Varad Salon",
+  "description": "Premium Hair Salon & Grooming Studio in Chhatrapati Sambhajinagar, Maharashtra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

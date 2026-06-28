@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable core helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == "sr4444095@gmail.com";
+    }
+
+    // The user's own identifier check
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.uid == request.auth.uid
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 100
+        && (!('phone' in data) || data.phone is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.bookingId is string && data.bookingId.size() > 0
+        && data.userId == request.auth.uid
+        && data.customerName is string && data.customerName.size() > 0
+        && data.customerPhone is string && data.customerPhone.size() > 0
+        && data.customerEmail is string
+        && data.selectedDate is string
+        && data.selectedTime is string
+        && data.selectedStylist != null
+        && data.services != null
+        && data.totalPrice is number
+        && data.status is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- TEST CONNECTION COLLECTION ---
+    match /test/{docId} {
+      allow get: if true;
+    }
+
+    // --- USERS COLLECTION ---
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'email', 'createdAt'])
+      );
+    }
+
+    // --- BOOKINGS COLLECTION ---
+    match /bookings/{bookingId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      
+      // Allow list queries if the client filters securely by their own userId or is admin
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() 
+        && request.resource.data.userId == request.auth.uid 
+        && isValidBooking(request.resource.data);
+
+      allow update: if isAdmin() || (
+        isSignedIn() 
+        && resource.data.userId == request.auth.uid 
+        && request.resource.data.userId == request.auth.uid
+        && (
+          // Allow full update if valid, or a partial update like cancelling (only status & updatedAt modified)
+          isValidBooking(request.resource.data) || 
+          (request.resource.data.status == 'cancelled' && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['bookingId', 'userId', 'customerName', 'customerPhone', 'customerEmail', 'selectedDate', 'selectedTime', 'selectedStylist', 'services', 'totalPrice', 'createdAt']))
+        )
+      );
+    }
+  }
+}

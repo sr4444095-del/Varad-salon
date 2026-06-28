@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Premium customer user profile",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user ID from Firebase Authentication"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number of the user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user account was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user account was last updated"
+        }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Appointment reservation at Varad Salon",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "description": "Unique human-readable booking ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "User ID of the client who booked"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Name of the customer for the appointment"
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Phone number of the customer for the appointment"
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Email address of the customer for the appointment"
+        },
+        "selectedDate": {
+          "type": "string",
+          "description": "Date of appointment in YYYY-MM-DD format"
+        },
+        "selectedTime": {
+          "type": "string",
+          "description": "Time slot of appointment"
+        },
+        "selectedStylist": {
+          "type": "object",
+          "description": "Stylist selected for the session"
+        },
+        "services": {
+          "type": "array",
+          "description": "List of salon services included in this booking"
+        },
+        "totalPrice": {
+          "type": "integer",
+          "description": "Total price in INR"
+        },
+        "bookingNote": {
+          "type": "string",
+          "description": "Special request details or notes"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled", "completed"],
+          "description": "Current status of the booking"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the booking was made"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the booking was last updated"
+        }
+      },
+      "required": [
+        "bookingId",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "selectedDate",
+        "selectedTime",
+        "selectedStylist",
+        "services",
+        "totalPrice",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles keyed by their Firebase Auth UID"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of appointment bookings"
+    }
+  }
+}
